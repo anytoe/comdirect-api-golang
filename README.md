@@ -10,6 +10,8 @@ go get github.com/anytoe/comdirect-api-golang
 
 ## Usage
 
+Once authenticated, you can use the client to build your own business logic on top of the comdirect API:
+
 ```go
 package main
 
@@ -45,6 +47,7 @@ func main() {
         log.Fatal(err)
     }
 
+    // --- Your business logic here ---
     accounts, err := client.ListAccounts(ctx)
     if err != nil {
         log.Fatal(err)
@@ -56,7 +59,79 @@ func main() {
 }
 ```
 
-See `examples/` for runnable examples covering all features.
+## Examples
+
+The `examples/` directory contains runnable programs that demonstrate each API feature. Run any example with:
+
+```bash
+source .env  # or export the required environment variables
+go run ./examples/<name>/
+```
+
+### listaccounts
+
+Lists all accounts with their IBAN, type, and current balance.
+
+```bash
+go run ./examples/listaccounts/
+```
+
+```
+Found 2 accounts:
+  - 1234567890 (DE12 1234 5678 1234 5678 00): CHECKING 1234.56 EUR
+  - 9876543210 (DE98 9999 5678 1234 5678 00): SAVINGS   567.89 EUR
+```
+
+### documents
+
+Fetches the most recent documents from the comdirect mailbox. Unread documents are marked with `*`.
+
+```bash
+go run ./examples/documents/
+```
+
+```
+--- Documents ---
+  * 2025-12-17  text/html       Wissenswertes zum Jahresende
+  * 2025-12-15  text/html       Änderung der Kundeninformation zum Wertpapiergeschäft
+  * 2026-02-04  application/pdf  Finanzreport Nr. 01 per 02.02.2026
+    2026-01-07  text/html       Warnung: Betrug beim mobilen Bezahlen
+
+4 document(s) shown (use PagingFirst/PagingCount to page through more)
+```
+
+### reports
+
+Shows balances across all products (accounts, cards, depots, loans, savings).
+
+```bash
+go run ./examples/reports/
+```
+
+```
+--- All Product Balances ---
+  ACCOUNT   1234567890             1234.56 EUR
+  SAVINGS   9876543210              567.89 EUR
+  DEPOT     D12345678               299.10 EUR
+```
+
+### transactions
+
+Lists accounts, picks the first one with a non-zero balance, and shows its recent transactions.
+
+```bash
+go run ./examples/transactions/
+```
+
+```
+--- Accounts ---
+  1234567890  DE12 3456 7890 1234 5678 90  CHECKING   1234.56 EUR
+
+--- Transactions for account 1234567890 ---
+  2026-02-03    -49.99 EUR  -                    -> REWE Markt GmbH       Einkauf REWE Markt
+  2026-02-01  +1999.00 EUR  Arbeitgeber GmbH     -> -                     Gehalt Februar
+  2026-01-28    -29.90 EUR  -                    -> Deutsche Telekom AG   Mobilfunk Januar
+```
 
 ## Authentication Flow
 
