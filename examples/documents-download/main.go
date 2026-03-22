@@ -131,6 +131,7 @@ func main() {
 
 	downloaded := 0
 	skipped := 0
+	position := offset
 	total := -1
 
 	for {
@@ -152,15 +153,14 @@ func main() {
 		}
 
 		for _, doc := range page.Documents {
-			downloaded++
+			position++
 			ext := mimeToExt(doc.MimeType)
 			filename := fmt.Sprintf("%s - %s%s", docDate(doc.DateCreated), sanitizeName(doc.Name), ext)
 			destPath := filepath.Join(*target, filename)
 
 			if _, err := os.Stat(destPath); err == nil && !*overwrite {
-				fmt.Printf("[%d/%d] Skipping (exists): %s\n", downloaded+skipped, total, filename)
+				fmt.Printf("[%d/%d] Skipping (exists): %s\n", position, total, filename)
 				skipped++
-				downloaded--
 				continue
 			}
 
@@ -168,7 +168,7 @@ func main() {
 			if err != nil {
 				if strings.Contains(err.Error(), "status 401") || strings.Contains(err.Error(), "status 429") {
 					fmt.Printf("\nStopped: %s\n", err)
-					fmt.Printf("Progress: %d downloaded, %d skipped.\n", downloaded-1, skipped)
+					fmt.Printf("Progress: %d downloaded, %d skipped.\n", downloaded, skipped)
 					if werr := writeState(statePath, offset); werr == nil {
 						fmt.Printf("Progress saved. Re-run with --state-file to resume from offset %d.\n", offset)
 					}
@@ -181,7 +181,8 @@ func main() {
 				log.Fatalf("Failed to write %s: %v", destPath, err)
 			}
 
-			fmt.Printf("[%d/%d] Downloaded: %s\n", downloaded+skipped, total, filename)
+			downloaded++
+			fmt.Printf("[%d/%d] Downloaded: %s\n", position, total, filename)
 			time.Sleep(*delay)
 		}
 
