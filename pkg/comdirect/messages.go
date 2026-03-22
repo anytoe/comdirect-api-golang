@@ -71,6 +71,43 @@ func (r *messagesRepository) doGet(ctx context.Context, url string) ([]byte, err
 	return body, nil
 }
 
+func (r *messagesRepository) downloadDocument(ctx context.Context, documentID string) ([]byte, error) {
+	url := fmt.Sprintf("https://%s/api/messages/v2/documents/%s", r.host, documentID)
+
+	token, err := r.tokenStore.LoadToken()
+	if err != nil {
+		return nil, fmt.Errorf("failed to load token: %w", err)
+	}
+
+	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
+	if err != nil {
+		return nil, err
+	}
+	r.addHeaders(req, token.AccessToken)
+	req.Header.Set("Accept", "application/pdf, text/html")
+
+	debug.Log("GET %s", url)
+
+	resp, err := r.httpClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	debug.Log("Response Status: %d", resp.StatusCode)
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("download document failed with status %d: %s", resp.StatusCode, string(body))
+	}
+
+	return body, nil
+}
+
 func (r *messagesRepository) getDocuments(ctx context.Context, filter DocumentFilter) ([]map[string]interface{}, int, error) {
 	url := fmt.Sprintf("https://%s/api/messages/clients/user/v2/documents", r.host)
 
