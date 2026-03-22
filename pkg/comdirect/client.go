@@ -76,11 +76,12 @@ func (c *Client) GetAllBalances(ctx context.Context) ([]*ProductBalance, error) 
 	return mapProductBalances(items), nil
 }
 
-// ListDocuments retrieves documents from the comdirect mailbox
-func (c *Client) ListDocuments(ctx context.Context, filter DocumentFilter) ([]*Document, error) {
-	items, err := c.messages.getDocuments(ctx, filter)
+// ListDocuments retrieves documents from the comdirect mailbox.
+// The returned DocumentPage includes the total document count across all pages.
+func (c *Client) ListDocuments(ctx context.Context, filter DocumentFilter) (*DocumentPage, error) {
+	items, total, err := c.messages.getDocuments(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
-	return mapDocuments(items), nil
+	return &DocumentPage{Documents: mapDocuments(items), Total: total}, nil
 }

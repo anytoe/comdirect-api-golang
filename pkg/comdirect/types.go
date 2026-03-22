@@ -87,15 +87,23 @@ type ProductBalance struct {
 
 // Document represents a document in the comdirect mailbox
 type Document struct {
-	ID          string
-	Name        string
-	DateCreated string
-	MimeType    string
-	Deletable   bool
+	ID            string
+	Name          string
+	DateCreated   string
+	MimeType      string
+	Deletable     bool
+	Advertisement bool
 	// Metadata
 	Archived    bool
 	AlreadyRead bool
 	DateRead    string
+}
+
+// DocumentPage holds a page of documents and the total count across all pages
+type DocumentPage struct {
+	Documents []*Document
+	// Total is the total number of documents across all pages (paging.matches)
+	Total int
 }
 
 // DocumentFilter holds optional filters for listing documents

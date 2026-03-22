@@ -71,7 +71,7 @@ func (r *messagesRepository) doGet(ctx context.Context, url string) ([]byte, err
 	return body, nil
 }
 
-func (r *messagesRepository) getDocuments(ctx context.Context, filter DocumentFilter) ([]map[string]interface{}, error) {
+func (r *messagesRepository) getDocuments(ctx context.Context, filter DocumentFilter) ([]map[string]interface{}, int, error) {
 	url := fmt.Sprintf("https://%s/api/messages/clients/user/v2/documents", r.host)
 
 	params := ""
@@ -87,16 +87,19 @@ func (r *messagesRepository) getDocuments(ctx context.Context, filter DocumentFi
 
 	body, err := r.doGet(ctx, url)
 	if err != nil {
-		return nil, fmt.Errorf("get documents failed: %w", err)
+		return nil, 0, fmt.Errorf("get documents failed: %w", err)
 	}
 
 	var result struct {
+		Paging struct {
+			Matches int `json:"matches"`
+		} `json:"paging"`
 		Values []map[string]interface{} `json:"values"`
 	}
 	if err := json.Unmarshal(body, &result); err != nil {
-		return nil, fmt.Errorf("failed to parse response: %w", err)
+		return nil, 0, fmt.Errorf("failed to parse response: %w", err)
 	}
 
-	debug.Log("Found %d document(s) in response", len(result.Values))
-	return result.Values, nil
+	debug.Log("Found %d document(s) in response (total: %d)", len(result.Values), result.Paging.Matches)
+	return result.Values, result.Paging.Matches, nil
 }

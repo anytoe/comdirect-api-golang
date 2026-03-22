@@ -52,28 +52,61 @@ func main() {
 		fmt.Println("Authentication successful!")
 	}
 
-	fmt.Println("\n--- Documents ---")
-	docs, err := client.ListDocuments(ctx, comdirect.DocumentFilter{PagingCount: 20})
+	fmt.Println("\n--- Documents (first 20) ---")
+	page, err := client.ListDocuments(ctx, comdirect.DocumentFilter{PagingCount: 20})
 	if err != nil {
 		log.Fatalf("Failed to list documents: %v", err)
 	}
 
-	if len(docs) == 0 {
+	if page.Total == 0 {
 		fmt.Println("No documents found.")
 		return
 	}
 
-	for _, doc := range docs {
+	for _, doc := range page.Documents {
 		status := " "
 		if !doc.AlreadyRead {
 			status = "*"
 		}
-		archived := ""
+		flags := ""
 		if doc.Archived {
-			archived = " [archived]"
+			flags += " [archived]"
 		}
-		fmt.Printf("  %s %s  %-12s  %s%s\n",
-			status, doc.DateCreated, doc.MimeType, doc.Name, archived)
+		if doc.Advertisement {
+			flags += " [ad]"
+		}
+		if doc.Deletable {
+			flags += " [deletable]"
+		}
+		dateRead := ""
+		if doc.DateRead != "" {
+			dateRead = "  read:" + doc.DateRead
+		}
+		fmt.Printf("  %s %s  %-25s  %-12s  %s%s%s\n",
+			status, doc.DateCreated, doc.Name, doc.MimeType, doc.ID, flags, dateRead)
 	}
-	fmt.Printf("\n%d document(s) shown (use PagingFirst/PagingCount to page through more)\n", len(docs))
+
+	// Summary
+	shown := len(page.Documents)
+	unread := 0
+	archived := 0
+	ads := 0
+	for _, doc := range page.Documents {
+		if !doc.AlreadyRead {
+			unread++
+		}
+		if doc.Archived {
+			archived++
+		}
+		if doc.Advertisement {
+			ads++
+		}
+	}
+	fmt.Printf("\n--- Summary (of shown %d / %d total) ---\n", shown, page.Total)
+	fmt.Printf("  Unread:        %d\n", unread)
+	fmt.Printf("  Archived:      %d\n", archived)
+	fmt.Printf("  Advertisements:%d\n", ads)
+	if page.Total > shown {
+		fmt.Printf("\n  Note: %d more document(s) not shown. Use PagingFirst to page through.\n", page.Total-shown)
+	}
 }

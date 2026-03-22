@@ -219,6 +219,9 @@ func mapDocument(item map[string]interface{}) *Document {
 	if val, ok := item["deletable"].(bool); ok {
 		doc.Deletable = val
 	}
+	if val, ok := item["advertisement"].(bool); ok {
+		doc.Advertisement = val
+	}
 	if meta, ok := item["documentMetaData"].(map[string]interface{}); ok {
 		if val, ok := meta["archived"].(bool); ok {
 			doc.Archived = val
