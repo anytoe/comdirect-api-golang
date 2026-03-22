@@ -76,6 +76,11 @@ func (c *Client) GetAllBalances(ctx context.Context) ([]*ProductBalance, error) 
 	return mapProductBalances(items), nil
 }
 
+// DownloadDocument downloads the binary content of a document by its ID.
+func (c *Client) DownloadDocument(ctx context.Context, documentID string) ([]byte, error) {
+	return c.messages.downloadDocument(ctx, documentID)
+}
+
 // ListDocuments retrieves documents from the comdirect mailbox.
 // The returned DocumentPage includes the total document count across all pages.
 func (c *Client) ListDocuments(ctx context.Context, filter DocumentFilter) (*DocumentPage, error) {

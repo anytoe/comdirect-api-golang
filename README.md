@@ -82,12 +82,12 @@ Found 2 accounts:
   - 9876543210 (DE98 9999 5678 1234 5678 00): SAVINGS   567.89 EUR
 ```
 
-### documents
+### documents-recent
 
 Fetches the most recent documents from the comdirect mailbox. Unread documents are marked with `*`.
 
 ```bash
-go run ./examples/documents/
+go run ./examples/documents-recent/
 ```
 
 ```
@@ -98,6 +98,39 @@ go run ./examples/documents/
     2026-01-07  text/html       Warnung: Betrug beim mobilen Bezahlen
 
 4 document(s) shown (use PagingFirst/PagingCount to page through more)
+```
+
+### documents-download
+
+Downloads all documents from the comdirect mailbox to a local folder. Pages through the full document list sequentially and saves each file with a `YYYY-MM-DD - ` date prefix. Supports resuming interrupted runs via a state file.
+
+```bash
+go run ./examples/documents-download/ \
+  --target /path/to/folder \
+  --page-size 100 \
+  --state-file \
+  --overwrite
+```
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--target` | (required) | Folder to save documents into |
+| `--page-size` | `100` | Documents fetched per API page |
+| `--delay` | `500ms` | Delay between downloads to avoid rate limiting |
+| `--state-file` | off | Resume an interrupted run from the last completed page |
+| `--overwrite` | off | Re-download and overwrite files that already exist |
+
+If the run is interrupted (session expiry, rate limit, Ctrl+C), re-run with `--state-file` to resume. The state file is saved automatically on interruption and deleted on completion.
+
+```
+Total documents: 85
+
+[1/85] Downloaded: 2026-03-10 - Wertpapierabrechnung Verkauf.pdf
+[2/85] Skipping (exists): 2026-03-09 - Kosteninformation Verkauf.pdf
+[3/85] Downloaded: 2026-02-04 - Finanzreport Nr. 01 per 02.02.2026.pdf
+...
+
+Done. Downloaded: 82, Skipped: 3
 ```
 
 ### reports
